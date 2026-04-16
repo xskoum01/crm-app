@@ -9,23 +9,26 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Shell } from "../_components/Shell";
 import { api } from "@/lib/api";
+import type { Lead, LeadStatus } from "@/lib/types";
 
-// ============== Datový typ ==============
-// Struktura potenciálního zákazníka (lead):
-// id      – číslo v DB (nepovinné, nový lead ho ještě nemá)
-// name    – jméno / název
-// email   – kontaktní mail
-// phone   – telefon
-// source  – odkud lead přišel (např. web, doporučení…)
-// note    – interní poznámka
-type Lead = {
-  id?: number;
-  name: string;
-  email?: string;
-  phone?: string;
-  source?: string;
-  note?: string;
-};
+// ============== Status konfigurace ==============
+const STATUS_CONFIG: Record<LeadStatus, { label: string; pillClass: string }> =
+  {
+    new: { label: "Nový", pillClass: "bg-sky-100 text-sky-700" },
+    contacted: {
+      label: "Kontaktovaný",
+      pillClass: "bg-indigo-100 text-indigo-700",
+    },
+    in_progress: {
+      label: "V jednání",
+      pillClass: "bg-amber-100 text-amber-700",
+    },
+    won: {
+      label: "Převeden na zákazníka",
+      pillClass: "bg-emerald-100 text-emerald-700",
+    },
+    lost: { label: "Ztracený", pillClass: "bg-rose-100 text-rose-700" },
+  };
 
 // ============== Hlavní komponenta – seznam leadů ==============
 // Stejná logika jako u customers:
@@ -171,56 +174,68 @@ export default function LeadsPage() {
             </div>
           ) : (
             <ul className="divide-y divide-slate-100">
-              {filtered.map((c) => (
-                <li
-                  key={c.id}
-                  className="flex items-center justify-between px-4 py-3 text-sm hover:bg-slate-50 cursor-pointer"
-                  onClick={() => router.push(`/leads/${c.id}`)}
-                >
-                  <div className="flex flex-col gap-1">
-                    <span className="font-medium text-slate-900">
-                      {c.name || "Bez jména"}
-                    </span>
-                    <div className="flex flex-wrap gap-3 text-[11px] text-slate-500">
-                      {c.email && (
-                        <span>
-                          E-mail:{" "}
-                          <span className="text-slate-900">{c.email}</span>
-                        </span>
-                      )}
-                      {c.phone && (
-                        <span>
-                          Telefon:{" "}
-                          <span className="text-slate-900">{c.phone}</span>
-                        </span>
-                      )}
-                      {c.source && (
-                        <span>
-                          Zdroj:{" "}
-                          <span className="text-slate-900">{c.source}</span>
-                        </span>
-                      )}
-                      {c.note && (
-                        <span className="line-clamp-1 max-w-xs">
-                          Poznámka:{" "}
-                          <span className="text-slate-900">{c.note}</span>
-                        </span>
-                      )}
-                    </div>
-                  </div>
+              {filtered.map((c) => {
+                const statusKey = (c.status ?? "new") as LeadStatus;
+                const statusCfg = STATUS_CONFIG[statusKey];
 
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleDelete(c.id);
-                    }}
-                    className="text-xs font-medium text-rose-600 hover:text-rose-700"
+                return (
+                  <li
+                    key={c.id}
+                    className="flex items-center justify-between px-4 py-3 text-sm hover:bg-slate-50 cursor-pointer"
+                    onClick={() => router.push(`/leads/${c.id}`)}
                   >
-                    Smazat
-                  </button>
-                </li>
-              ))}
+                    <div className="flex flex-col gap-1">
+                      <span className="font-medium text-slate-900">
+                        {c.name || "Bez jména"}
+                      </span>
+                      <div className="flex flex-wrap gap-3 text-[11px] text-slate-500">
+                        {c.email && (
+                          <span>
+                            E-mail:{" "}
+                            <span className="text-slate-900">{c.email}</span>
+                          </span>
+                        )}
+                        {c.phone && (
+                          <span>
+                            Telefon:{" "}
+                            <span className="text-slate-900">{c.phone}</span>
+                          </span>
+                        )}
+                        {c.source && (
+                          <span>
+                            Zdroj:{" "}
+                            <span className="text-slate-900">{c.source}</span>
+                          </span>
+                        )}
+                        {c.note && (
+                          <span className="line-clamp-1 max-w-xs">
+                            Poznámka:{" "}
+                            <span className="text-slate-900">{c.note}</span>
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-4">
+                      <span
+                        className={`rounded-full px-3 py-1 text-[11px] font-medium ${statusCfg.pillClass}`}
+                      >
+                        {statusCfg.label}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDelete(c.id);
+                        }}
+                        className="text-xs font-medium text-rose-600 hover:text-rose-700"
+                      >
+                        Smazat
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           )}
         </div>

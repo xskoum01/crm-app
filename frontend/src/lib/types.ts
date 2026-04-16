@@ -10,6 +10,8 @@ export type Customer = {
 
 // ---------- Leads ----------
 
+export type LeadStatus = "new" | "contacted" | "in_progress" | "won" | "lost";
+
 export type Lead = {
   id: number;
   name: string;
@@ -17,6 +19,7 @@ export type Lead = {
   email?: string | null;
   source?: string | null;
   note?: string | null;
+  status?: LeadStatus | null;
 };
 
 // ---------- Tasks ----------
