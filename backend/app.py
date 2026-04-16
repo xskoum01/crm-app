@@ -105,7 +105,7 @@ def update_customer(
 def delete_customer(customer_id: int, session: Session = Depends(get_session)):
     customer = session.get(Customer, customer_id)
     if not customer:
-        raise HTTPException(statusocode=404, detail="Customer not found")
+        raise HTTPException(status_code=404, detail="Customer not found")
     session.delete(customer)
     session.commit()
     return
